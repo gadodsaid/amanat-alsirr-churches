@@ -4,7 +4,7 @@ const FOUNDER_KEY='amanat-alsirr-churches-founder';
 const THEME_KEY='amanat-alsirr-churches-theme';
 const FOUNDER_NAME='صموئيل سمعان';
 const FOUNDER_PHONE='+963938092717';
-const APP_VERSION=1;
+const APP_VERSION=2;
 const APP_MARK='نحو خدمة أفضل · فكرة Samuel Samaan';
 function versionStamp(){return 'الإصدار '+String(APP_VERSION).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])+' · '+APP_MARK}
 function versionFooterHTML(){return `<footer class="versionFooter">${versionStamp()}<br>طلب التطبيق يتم من الأخ صموئيل سمعان</footer>`}
@@ -190,7 +190,7 @@ async function decryptBackup(envelope,password){
 /* SECURITY-HELPERS-END */
 
 /* ---------- تحديث التطبيق إلى أحدث إصدار ---------- */
-const APP_BUILD=6;
+const APP_BUILD=7;
 const APP_UPDATE_PENDING_KEY='amanat-alsirr-churches-pending-update';
 let appUpdateState={phase:'idle',message:'اضغط الزر للتحقق من وجود تحديث جديد.',remoteBuild:null,remoteStamp:'',checkedAt:null,justUpdated:false};
 let appUpdatePromise=null,appUpdateRegistration=null,appUpdateReloading=false;
@@ -311,9 +311,9 @@ function themeHTML(){return `<div class="card"><h3>المظهر والألوان
 <h3>لوحة الألوان</h3><div class="paletteGrid">${Object.keys(PALETTES).map(k=>`<button class="paletteBtn pal-${k} ${theme.palette===k?'themeSel':''}" data-palette="${k}"><span class="palSwatch"></span>${PALETTES[k]}${theme.palette===k?' ✓':''}</button>`).join('')}</div></div>`}
 function bindTheme(){
  const l=document.getElementById('themeLightBtn'),d=document.getElementById('themeDarkBtn');
- if(l)l.onclick=()=>{theme.mode='light';applyTheme();render(true);toast('صار المظهر فاتحًا، وحُفظ على هذا الجهاز.')};
- if(d)d.onclick=()=>{theme.mode='dark';applyTheme();render(true);toast('صار المظهر غامقًا، وحُفظ على هذا الجهاز.')};
- document.querySelectorAll('button[data-palette]').forEach(b=>b.onclick=()=>{theme.palette=b.dataset.palette;applyTheme();render(true);toast('طُبّقت لوحة «'+PALETTES[theme.palette]+'» وحُفظت على هذا الجهاز.')});
+ if(l)l.onclick=()=>{theme.mode='light';applyTheme();render(true);};
+ if(d)d.onclick=()=>{theme.mode='dark';applyTheme();render(true);};
+ document.querySelectorAll('button[data-palette]').forEach(b=>b.onclick=()=>{theme.palette=b.dataset.palette;applyTheme();render(true);});
 }
 applyTheme();
 /* ---------- المزامنة عبر وسيط خادمي فقط (church-data-gateway) ----------
@@ -668,6 +668,7 @@ async function syncFromRemote(){
  return pulled;
 }
 /* ---------- واجهة مساعدة ---------- */
+function hideToast(){const t=document.getElementById('toast');if(t){clearTimeout(t._h);t.className='toast'}}
 function toast(text,type){
  let t=document.getElementById('toast');
  if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}
@@ -691,9 +692,9 @@ async function guard(key,btn,fn,label){
  busyActions.add(key);setBusy(btn,true,label);
  try{await fn()}finally{busyActions.delete(key);setBusy(btn,false)}
 }
-function nav(screen,params){stack.push(Object.assign({screen:screen},params||{}));render()}
-function back(){if(stack.length>1)stack.pop();render()}
-function goTab(screen){stack=[{screen:screen}];syncFromRemote();render()}
+function nav(screen,params){hideToast();stack.push(Object.assign({screen:screen},params||{}));render()}
+function back(){hideToast();if(stack.length>1)stack.pop();render()}
+function goTab(screen){hideToast();stack=[{screen:screen}];syncFromRemote();render()}
 function backBtn(){return stack.length>1?`<button class="back" id="backBtn">→ رجوع</button>`:''}
 function logoHTML(size,cls){return `<img class="churchLogo ${cls||''}" src="icons/icon-512.png" width="${size}" height="${size}" alt="صليب">`}
 function fmtDate(v){
