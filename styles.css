@@ -170,3 +170,5 @@ textarea{min-height:90px;line-height:1.7}
 /* دعوة أمين السر لمرة واحدة عند إنشاء الكنيسة */
 .oneTimeInvite{border:2px solid var(--danger,#b42318)}
 .inviteText{white-space:pre-wrap;word-break:break-word;font-family:inherit;background:var(--surface-muted,rgba(0,0,0,.05));border-radius:12px;padding:12px;line-height:1.9}
+.securityStatement{text-align:center}
+.securityStatement p{margin:6px 0 0}

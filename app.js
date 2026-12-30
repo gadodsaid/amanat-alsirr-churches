@@ -190,7 +190,7 @@ async function decryptBackup(envelope,password){
 /* SECURITY-HELPERS-END */
 
 /* ---------- تحديث التطبيق إلى أحدث إصدار ---------- */
-const APP_BUILD=5;
+const APP_BUILD=6;
 const APP_UPDATE_PENDING_KEY='amanat-alsirr-churches-pending-update';
 let appUpdateState={phase:'idle',message:'اضغط الزر للتحقق من وجود تحديث جديد.',remoteBuild:null,remoteStamp:'',checkedAt:null,justUpdated:false};
 let appUpdatePromise=null,appUpdateRegistration=null,appUpdateReloading=false;
@@ -1177,9 +1177,11 @@ function render(preserve){
  else html=homeHTML();
  app.innerHTML=pushBannerHTML()+html+versionFooterHTML();bind(cur);bindPushButtons();bindAppUpdate();restoreInputs(savedInputs);
 }
+/* بيان حماية ظاهر للرعاة والمستخدمين في بوابة الدخول وشاشاته، بصياغة صادقة بلا مبالغة */
+function securityStatementHTML(){return '<div class="card securityStatement" role="note"><b>🔒 محمي بموجب شفرة ورموز</b><p class="note">الدخول برقم تعريف ورمز شخصي لكل مستخدم، والرموز محفوظة مجزّأة لا نصًا واضحًا، وبيانات كل كنيسة منفصلة عن غيرها ومغلقة حتى على المؤسس بعد تسليمها، ولا تُقرأ ولا تُكتب إلا بعد التحقق عبر وسيط الحماية. حافظ على رمزك ولا تشاركه مع أحد.</p></div>'}
 function authHeaderHTML(){
  const specific=!!linkChurch;
- return `${logoHTML(170,'authLogo')}<h1>أمانة السر</h1>${specific?`<p class="sub">${esc(linkChurch.churchName)}${churchPlace()?' — '+esc(churchPlace()):''}</p>`:''}<p class="versionStamp authVersion">${versionStamp()}</p><p class="note">طلب التطبيق يتم من الأخ صموئيل سمعان</p>`;
+ return `${logoHTML(170,'authLogo')}<h1>أمانة السر</h1>${specific?`<p class="sub">${esc(linkChurch.churchName)}${churchPlace()?' — '+esc(churchPlace()):''}</p>`:''}<p class="versionStamp authVersion">${versionStamp()}</p><p class="note">طلب التطبيق يتم من الأخ صموئيل سمعان</p>${securityStatementHTML()}`;
 }
 function gateHTML(){
  const specific=!!linkChurchSlug;
