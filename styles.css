@@ -161,3 +161,8 @@ textarea{min-height:90px;line-height:1.7}
 .doneText{text-decoration:line-through;opacity:.65}
 
 .auth .versionStamp{color:var(--link)}
+
+/* الإشعارات الفورية: شريط الحالة الدائم ونتيجة آخر إرسال وخطوات فك الحظر */
+.pushBanner .row{flex-wrap:wrap;justify-content:flex-start}
+.pushResult{font-size:14px;opacity:.92}
+.pushSteps{display:block;margin-top:6px;font-size:15px;line-height:1.7}
