@@ -197,11 +197,11 @@
     });
   }
   (function () {
-    var m = /#setup=([A-Za-z0-9_-]+)/.exec(window.location.hash || "");
+    var m = /#setup=([A-Za-z0-9_-]+)/.exec(window.location.hash || "") || /[?&]setup=([A-Za-z0-9_-]+)/.exec(window.location.search || "");
     if (!m) return;
     try {
-      history.replaceState(null, "",
-        window.location.pathname + window.location.search);
+      var u = new URL(window.location.href); u.searchParams.delete("setup"); u.hash = "";
+      history.replaceState(null, "", u.pathname + u.search);
     } catch (e) {}
     startSetup(m[1]);
   })();
