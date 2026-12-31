@@ -1,10 +1,9 @@
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    await self.registration.unregister();
-    const keys = await caches.keys();
-    await Promise.all(keys.map((key) => caches.delete(key)));
-    const clientsList = await clients.matchAll({ type: 'window' });
-    clientsList.forEach((client) => client.navigate(client.url));
+// عامل خدمة ذاتي الإلغاء: يمسح كاش النسخة القديمة ويلغي تسجيله.
+self.addEventListener('install', function (e) { self.skipWaiting(); });
+self.addEventListener('activate', function (e) {
+  e.waitUntil((async function () {
+    try { var keys = await caches.keys(); await Promise.all(keys.map(function (k) { return caches.delete(k); })); } catch (err) {}
+    try { await self.registration.unregister(); } catch (err) {}
+    try { var cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(function (c) { c.navigate(c.url); }); } catch (err) {}
   })());
 });
