@@ -1,0 +1,31 @@
+name: replace-landing
+"on": [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace landing page
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name landing-index.html -exec rm -rf {} +
+          mv landing-index.html index.html
+          cat > sw.js <<'EOF'
+          self.addEventListener('install', () => self.skipWaiting());
+          self.addEventListener('activate', (event) => {
+            event.waitUntil((async () => {
+              await self.registration.unregister();
+              const keys = await caches.keys();
+              await Promise.all(keys.map((key) => caches.delete(key)));
+              const clientsList = await clients.matchAll({ type: 'window' });
+              clientsList.forEach((client) => client.navigate(client.url));
+            })());
+          });
+          EOF
+          ls -la
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Replace with secure landing page and self-unregistering service worker"
+          git push
