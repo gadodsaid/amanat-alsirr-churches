@@ -60,7 +60,7 @@
 <body>
 <main class="card">
   <h1>أمانة السر</h1>
-  <p class="stamp">الإصدار ١ · نحو خدمة أفضل · فكرة Samuel Samaan</p>
+  <p class="stamp">الإصدار ٢ · نحو خدمة أفضل · فكرة Samuel Samaan</p>
   <p class="sub">هذا الرابط صار لتنزيل التطبيق المحمي فقط.<br>
   سجّل الدخول، ثم نزّل أحدث إصدار. الإصدار الجديد يستبدل الإصدارات
   قبله تمامًا ويحل محلها، ويثبت فوق القديم بلا فقدان بيانات.</p>
@@ -90,14 +90,9 @@
   </section>
 
   <section id="loginBox">
-    <label for="role">نوع الدخول</label>
-    <select id="role">
-      <option value="secretary">دخول أمين السر</option>
-      <option value="founder">دخول المؤسس (الأخ صموئيل سمعان فقط)</option>
-    </select>
     <div id="nameRow">
-      <label for="displayName">اسم أمين السر كما حدده الأخ صموئيل سمعان</label>
-      <input id="displayName" autocomplete="name" placeholder="الاسم الكامل">
+      <label for="displayName">الاسم (لأمين السر فقط — المؤسس يتركه فارغًا)</label>
+      <input id="displayName" autocomplete="name" placeholder="اسم أمين السر كما حُدّد له">
     </div>
     <label for="accountId">رقم التعريف</label>
     <input id="accountId" autocomplete="username" placeholder="رقم التعريف">
@@ -148,11 +143,31 @@
   var msg = document.getElementById("msg");
   function show(text, cls) { msg.textContent = text; msg.className = cls || ""; }
   function call(body) {
+    // مهلة قصوى للاتصال حتى لا تعلّق الصفحة على «جارٍ التحقق…» أبدًا
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
     return fetch(GATEWAY_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    }).then(function (r) { return r.json(); });
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.json().catch(function () {
+        return { ok: false, messageAr: "رد الخادم غير مفهوم. حاول من جديد بعد لحظة." };
+      });
+    }).catch(function (e) {
+      if (timer) clearTimeout(timer);
+      throw e;
+    });
+  }
+  // الأرقام العربية المشرقية والمغربية تتحول لأرقام إنجليزية حتى لا يفشل
+  // الدخول بسبب لوحة المفاتيح، في الإعداد والدخول معًا وبنفس الطريقة.
+  function normalizeDigits(text) {
+    return String(text || "").replace(/[٠-٩۰-۹]/g, function (d) {
+      var code = d.charCodeAt(0);
+      return String(code >= 0x06F0 ? code - 0x06F0 : code - 0x0660);
+    });
   }
 
   call({ action: "version" }).then(function (v) {
@@ -162,12 +177,6 @@
         (v.notesAr ? " — " + v.notesAr : "");
     }
   }).catch(function () {});
-
-  var roleSel = document.getElementById("role");
-  roleSel.addEventListener("change", function () {
-    document.getElementById("nameRow").classList.toggle(
-      "hidden", roleSel.value === "founder");
-  });
 
   // رابط إعداد لمرة واحدة: بعد # فلا يصل إلى خادم الصفحة، ونمسحه من
   // شريط العنوان فورًا حتى لا يبقى في سجل المتصفح.
@@ -294,8 +303,8 @@ document.getElementById('setupBackBtn').addEventListener('click', function () {
 
   document.getElementById("setupBtn").addEventListener("click", function () {
     var btn = this;
-    var pin = document.getElementById("setupPin").value;
-    var pin2 = document.getElementById("setupPin2").value;
+    var pin = normalizeDigits(document.getElementById("setupPin").value);
+    var pin2 = normalizeDigits(document.getElementById("setupPin2").value);
     if (!setupToken) { show("رابط الإعداد لم يعد صالحًا. اطلب رابطًا جديدًا.", "err"); return; }
     if (pin.length < 6) { show("اختر رمزًا من 6 خانات على الأقل.", "err"); return; }
     if (pin !== pin2) { show("الرمزان غير متطابقين. اكتبهما من جديد بهدوء.", "err"); return; }
@@ -321,25 +330,21 @@ document.getElementById('setupBackBtn').addEventListener('click', function () {
 
   document.getElementById("loginBtn").addEventListener("click", function () {
     var btn = this;
-    var accountId = document.getElementById("accountId").value.trim();
-    var pin = document.getElementById("pin").value;
+    var accountId = normalizeDigits(document.getElementById("accountId").value.trim());
+    var pin = normalizeDigits(document.getElementById("pin").value);
     var name = document.getElementById("displayName").value.trim();
     if (!accountId || !pin) { show("اكتب رقم التعريف والرمز أولًا.", "err"); return; }
-    if (roleSel.value === "secretary" && !name) {
-      show("اكتب اسم أمين السر كما حدده الأخ صموئيل سمعان.", "err"); return;
-    }
     btn.disabled = true; show("جارٍ التحقق…");
+    // لا نوع دخول من الواجهة: الخادم يعرف دور الحساب من رقم التعريف،
+    // فلا ينجح الدخول خادميًا ثم ترفضه الصفحة لاختيار خاطئ. الاسم
+    // يُرسل إن كُتب (أمين السر) ويتجاهله الخادم للمؤسس.
     call({
       action: "login", accountId: accountId, pin: pin,
-      name: roleSel.value === "secretary" ? name : "",
+      name: name,
       churchSlug: churchSlug
     }).then(function (res) {
       btn.disabled = false;
       if (!res.ok) { show(res.messageAr || "تعذّر تسجيل الدخول.", "err"); return; }
-      if (res.account.role !== roleSel.value) {
-        show("نوع الدخول لا يطابق هذا الحساب. اختر نوع الدخول الصحيح.", "err");
-        return;
-      }
       sessionToken = res.sessionToken;
       document.getElementById("pin").value = "";
       document.getElementById("welcome").textContent =
